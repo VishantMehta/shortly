@@ -1,32 +1,138 @@
+
+"use client";
+
+import { useState } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { AnimatePresence, motion, Variants } from "framer-motion";
+import { Link, Copy, Check } from "lucide-react";
+
+const containerVariants: Variants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.2,
+    },
+  },
+};
+
+const itemVariants: Variants = {
+  hidden: { y: 20, opacity: 0 },
+  visible: {
+    y: 0,
+    opacity: 1,
+    transition: {
+      duration: 0.5,
+      ease: "easeOut",
+    },
+  },
+};
 
 export default function HomePage() {
-  return (
-    <div className="relative flex flex-col items-center justify-center min-h-screen overflow-hidden">
-      {/* Background Gradient */}
-      <div className="absolute inset-0 z-0 bg-white dark:bg-slate-950">
-        <div className="absolute bottom-0 left-0 right-0 top-0 bg-[linear-gradient(to_right,#4f4f4f2e_1px,transparent_1px),linear-gradient(to_bottom,#4f4f4f2e_1px,transparent_1px)] bg-[size:14px_24px] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_0%,#000_70%,transparent_100%)]"></div>
-      </div>
+  const [longUrl, setLongUrl] = useState("");
+  const [shortUrl, setShortUrl] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [isCopied, setIsCopied] = useState(false);
 
-      <div className="absolute top-4 right-4">
+  const handleShorten = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!longUrl) return;
+    setIsLoading(true);
+    setShortUrl("");
+    setTimeout(() => {
+      setShortUrl("https://shrt.ly/xyz123");
+      setIsLoading(false);
+    }, 1500);
+  };
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(shortUrl);
+    setIsCopied(true);
+    setTimeout(() => setIsCopied(false), 2000);
+  };
+
+  return (
+    <div className="relative flex flex-col items-center justify-center min-h-screen">
+      <div className="absolute top-4 right-4 z-20">
         <ThemeToggle />
       </div>
 
-      <main className="z-10 flex flex-col items-center text-center px-4">
-        <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-gray-900 dark:text-white">
-          Shorten Your Links, <span className="text-blue-600 dark:text-blue-400">Expand Your Reach</span>.
-        </h1>
-        <p className="mt-4 max-w-2xl text-lg text-gray-600 dark:text-gray-400">
-          Create short, memorable links in seconds. Track every click and understand your audience better than ever before.
-        </p>
+      <motion.main
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+        className="z-10 flex flex-col items-center text-center px-4"
+      >
+        <motion.h1
+          variants={itemVariants}
+          className="text-4xl md:text-6xl font-extrabold tracking-tight text-gray-900 dark:text-white"
+        >
+          Shorten Your Links, <br />{" "}
+          <span className="text-slate-600 dark:text-slate-400">
+            Expand Your Reach
+          </span>
+          .
+        </motion.h1>
+        <motion.p
+          variants={itemVariants}
+          className="mt-4 max-w-2xl text-lg text-gray-600 dark:text-gray-400"
+        >
+          Create short, memorable links in seconds. Track every click and
+          understand your audience better than ever before.
+        </motion.p>
 
-        <div className="mt-10 w-full max-w-xl flex items-center space-x-2">
-          <Input type="url" placeholder="Enter your long URL here..." className="h-12 text-lg" />
-          <Button size="lg">Shorten</Button>
-        </div>
-      </main>
+        <motion.form
+          variants={itemVariants}
+          onSubmit={handleShorten}
+          className="mt-10 w-full max-w-xl flex items-center space-x-2"
+        >
+          <Input
+            type="url"
+            placeholder="Enter your long URL here..."
+            className="h-12 text-lg"
+            value={longUrl}
+            onChange={(e) => setLongUrl(e.target.value)}
+            disabled={isLoading}
+          />
+          <Button size="lg" type="submit" disabled={isLoading}>
+            {isLoading ? "Shortening..." : "Shorten"}
+          </Button>
+        </motion.form>
+
+        <AnimatePresence>
+          {shortUrl && (
+            <motion.div
+              initial={{ opacity: 0, y: 20, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -20, scale: 0.95 }}
+              transition={{ duration: 0.3, ease: "easeOut" }}
+              className="mt-8 w-full max-w-xl p-4 bg-white/30 dark:bg-slate-800/30 rounded-lg backdrop-blur-md border border-slate-200 dark:border-slate-700 flex items-center justify-between relative
+                         dark:shadow-[0_0_2px_#fff,inset_0_0_2px_#fff,0_0_5px_#08f,0_0_15px_#08f,0_0_30px_#08f]"
+            >
+              <div className="flex items-center space-x-2">
+                <Link className="h-5 w-5 text-slate-500 dark:text-slate-400" />
+                <a
+                  href={shortUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+                >
+                  {shortUrl}
+                </a>
+              </div>
+              <Button variant="ghost" size="icon" onClick={handleCopy}>
+                {isCopied ? (
+                  <Check className="h-5 w-5 text-green-500" />
+                ) : (
+                  <Copy className="h-5 w-5 text-slate-500 dark:text-slate-400" />
+                )}
+              </Button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.main>
     </div>
   );
 }

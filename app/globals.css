@@ -1,6 +1,24 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+@theme {
+  @keyframes shine {
+    0% {
+      left: -100%;
+      opacity: 0;
+    }
+
+    50% {
+      opacity: 1;
+    }
+
+    100% {
+      left: 125%;
+      opacity: 0;
+    }
+  }
+}
+
 :root {
   --background-start-rgb: 214, 219, 220;
   --background-end-rgb: 255, 255, 255;

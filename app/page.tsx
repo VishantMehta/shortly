@@ -1,6 +1,4 @@
-
 "use client";
-
 import { useState } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -108,27 +106,40 @@ export default function HomePage() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -20, scale: 0.95 }}
               transition={{ duration: 0.3, ease: "easeOut" }}
-              className="mt-8 w-full max-w-xl p-4 bg-white/30 dark:bg-slate-800/30 rounded-lg backdrop-blur-md border border-slate-200 dark:border-slate-700 flex items-center justify-between relative
-                         dark:shadow-[0_0_2px_#fff,inset_0_0_2px_#fff,0_0_5px_#08f,0_0_15px_#08f,0_0_30px_#08f]"
+              className="group relative mt-8 w-full max-w-xl overflow-hidden rounded-lg"
             >
-              <div className="flex items-center space-x-2">
-                <Link className="h-5 w-5 text-slate-500 dark:text-slate-400" />
-                <a
-                  href={shortUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold text-blue-600 dark:text-blue-400 hover:underline"
-                >
-                  {shortUrl}
-                </a>
+              <div
+                className="flex items-center justify-between p-4 bg-white/60 dark:bg-slate-800/30
+                            backdrop-blur-lg border border-slate-200/80 dark:border-slate-700
+                            dark:shadow-[0_0_2px_#fff,inset_0_0_2px_#fff,0_0_5px_#08f,0_0_15px_#08f,0_0_30px_#08f]"
+              >
+                <div
+                  className="absolute top-0 -inset-full h-full w-1/3 z-5 block transform -skew-x-12
+              bg-gradient-to-r from-transparent via-white/70 to-transparent
+              group-hover:animate-[shine_1s_ease-in-out] dark:hidden"
+                />
+
+                <div className="flex items-center space-x-2 z-10">
+                  <Link className="h-5 w-5 text-slate-500 dark:text-slate-400" />
+                  <a
+                    href={shortUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+                  >
+                    {shortUrl}
+                  </a>
+                </div>
+                <div className="z-10">
+                  <Button variant="ghost" size="icon" onClick={handleCopy}>
+                    {isCopied ? (
+                      <Check className="h-5 w-5 text-green-500" />
+                    ) : (
+                      <Copy className="h-5 w-5 text-slate-500 dark:text-slate-400" />
+                    )}
+                  </Button>
+                </div>
               </div>
-              <Button variant="ghost" size="icon" onClick={handleCopy}>
-                {isCopied ? (
-                  <Check className="h-5 w-5 text-green-500" />
-                ) : (
-                  <Copy className="h-5 w-5 text-slate-500 dark:text-slate-400" />
-                )}
-              </Button>
             </motion.div>
           )}
         </AnimatePresence>

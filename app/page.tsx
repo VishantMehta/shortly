@@ -1,10 +1,13 @@
 "use client";
-import { useState } from "react";
+
+import { useState, useRef } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AnimatePresence, motion, Variants } from "framer-motion";
 import { Link, Copy, Check } from "lucide-react";
+import { createShortLink } from "./actions";
+import { toast } from "sonner";
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
@@ -29,25 +32,39 @@ const itemVariants: Variants = {
 };
 
 export default function HomePage() {
-  const [longUrl, setLongUrl] = useState("");
   const [shortUrl, setShortUrl] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
-  const handleShorten = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!longUrl) return;
+  const handleShorten = async (formData: FormData) => {
+    const url = formData.get("url") as string;
+    if (!url) {
+      toast.error("Please enter a URL to shorten.");
+      return;
+    }
+
     setIsLoading(true);
     setShortUrl("");
-    setTimeout(() => {
-      setShortUrl("https://shrt.ly/xyz123");
-      setIsLoading(false);
-    }, 1500);
+
+    const result = await createShortLink(formData);
+
+    setIsLoading(false);
+
+    if (result.error) {
+      toast.error(result.error);
+    } else if (result.success) {
+      setShortUrl(result.success);
+      toast.success("Link shortened successfully!");
+      formRef.current?.reset(); // Reset the form input field
+    }
   };
 
   const handleCopy = () => {
+    if (!shortUrl) return;
     navigator.clipboard.writeText(shortUrl);
     setIsCopied(true);
+    toast.info("Copied to clipboard!");
     setTimeout(() => setIsCopied(false), 2000);
   };
 
@@ -82,17 +99,18 @@ export default function HomePage() {
         </motion.p>
 
         <motion.form
+          ref={formRef}
           variants={itemVariants}
-          onSubmit={handleShorten}
+          action={handleShorten}
           className="mt-10 w-full max-w-xl flex items-center space-x-2"
         >
           <Input
             type="url"
+            name="url"
             placeholder="Enter your long URL here..."
             className="h-12 text-lg"
-            value={longUrl}
-            onChange={(e) => setLongUrl(e.target.value)}
             disabled={isLoading}
+            required
           />
           <Button size="lg" type="submit" disabled={isLoading}>
             {isLoading ? "Shortening..." : "Shorten"}
@@ -110,15 +128,14 @@ export default function HomePage() {
             >
               <div
                 className="flex items-center justify-between p-4 bg-white/60 dark:bg-slate-800/30
-                            backdrop-blur-lg border border-slate-200/80 dark:border-slate-700
-                            dark:shadow-[0_0_2px_#fff,inset_0_0_2px_#fff,0_0_5px_#08f,0_0_15px_#08f,0_0_30px_#08f]"
+                           backdrop-blur-lg border border-slate-200/80 dark:border-slate-700
+                           dark:shadow-[0_0_2px_#fff,inset_0_0_2px_#fff,0_0_5px_#08f,0_0_15px_#08f,0_0_30px_#08f]"
               >
                 <div
-                  className="absolute top-0 -inset-full h-full w-1/3 z-5 block transform -skew-x-12
-              bg-gradient-to-r from-transparent via-white/70 to-transparent
-              group-hover:animate-[shine_1s_ease-in-out] dark:hidden"
+                  className="absolute top-0 -inset-full h-full w-1/2 z-5 block transform -skew-x-12 
+                             bg-gradient-to-r from-transparent to-white/40 
+                             group-hover:animate-shine dark:hidden"
                 />
-
                 <div className="flex items-center space-x-2 z-10">
                   <Link className="h-5 w-5 text-slate-500 dark:text-slate-400" />
                   <a

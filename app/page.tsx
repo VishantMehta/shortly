@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AnimatePresence, motion, Variants } from "framer-motion";
-import { Link, Copy, Check } from "lucide-react";
+import { Link as LinkIcon, Copy, Check } from "lucide-react";
 import { createShortLink } from "./actions";
 import { toast } from "sonner";
+import { Header } from "@/components/header";
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
@@ -43,20 +43,16 @@ export default function HomePage() {
       toast.error("Please enter a URL to shorten.");
       return;
     }
-
     setIsLoading(true);
     setShortUrl("");
-
     const result = await createShortLink(formData);
-
     setIsLoading(false);
-
     if (result.error) {
       toast.error(result.error);
     } else if (result.success) {
       setShortUrl(result.success);
       toast.success("Link shortened successfully!");
-      formRef.current?.reset(); // Reset the form input field
+      formRef.current?.reset();
     }
   };
 
@@ -70,9 +66,7 @@ export default function HomePage() {
 
   return (
     <div className="relative flex flex-col items-center justify-center min-h-screen">
-      <div className="absolute top-4 right-4 z-20">
-        <ThemeToggle />
-      </div>
+      <Header /> { }
 
       <motion.main
         variants={containerVariants}
@@ -137,7 +131,7 @@ export default function HomePage() {
                              group-hover:animate-shine dark:hidden"
                 />
                 <div className="flex items-center space-x-2 z-10">
-                  <Link className="h-5 w-5 text-slate-500 dark:text-slate-400" />
+                  <LinkIcon className="h-5 w-5 text-slate-500 dark:text-slate-400" />
                   <a
                     href={shortUrl}
                     target="_blank"

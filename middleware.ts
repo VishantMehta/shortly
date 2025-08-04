@@ -9,16 +9,14 @@ export async function middleware(request: NextRequest) {
     );
 
     const path = request.nextUrl.pathname;
-
     if (path.startsWith('/_next') || path.startsWith('/api') || path === '/') {
         return NextResponse.next();
     }
 
     const shortCode = path.substring(1);
-
     const { data, error } = await supabase
         .from('links')
-        .select('original_url')
+        .select('id, original_url')
         .eq('short_code', shortCode)
         .single();
 
@@ -26,17 +24,13 @@ export async function middleware(request: NextRequest) {
         return NextResponse.next();
     }
 
+    supabase.from('clicks').insert({ link_id: data.id }).then();
+
     return NextResponse.redirect(data.original_url);
 }
+
 export const config = {
     matcher: [
-        /*
-         * Match all request paths except for the ones starting with:
-         * - api (API routes)
-         * - _next/static (static files)
-         * - _next/image (image optimization files)
-         * - favicon.ico (favicon file)
-         */
         '/((?!api|_next/static|_next/image|favicon.ico).*)',
     ],
 }

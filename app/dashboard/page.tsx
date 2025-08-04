@@ -6,34 +6,33 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useEffect, useState } from "react";
-import { Link as LinkIcon, Copy, Check } from "lucide-react";
+import { Link as LinkIcon, Copy, Check, BarChart2 } from "lucide-react";
 
-type Link = {
+type LinkWithClicks = {
     id: number;
     short_code: string;
     original_url: string;
+    clicks: { count: number }[];
 };
 
 export default function DashboardPage() {
     const router = useRouter();
     const supabase = createClientComponentClient();
-    const [links, setLinks] = useState<Link[]>([]);
+    const [links, setLinks] = useState<LinkWithClicks[]>([]);
     const [loading, setLoading] = useState(true);
     const [copiedId, setCopiedId] = useState<number | null>(null);
 
     useEffect(() => {
         const getLinks = async () => {
-            const {
-                data: { user },
-            } = await supabase.auth.getUser();
+            const { data: { user } } = await supabase.auth.getUser();
             if (user) {
-                const { data, error } = await supabase
+                const { data } = await supabase
                     .from("links")
-                    .select("id, short_code, original_url")
+                    .select("id, short_code, original_url, clicks(count)")
                     .eq("user_id", user.id);
 
                 if (data) {
-                    setLinks(data);
+                    setLinks(data as LinkWithClicks[]);
                 }
             }
             setLoading(false);
@@ -76,10 +75,10 @@ export default function DashboardPage() {
                         {links.map((link) => (
                             <div
                                 key={link.id}
-                                className="flex items-center justify-between p-4 bg-white/60 dark:bg-slate-800/30
+                                className="grid grid-cols-3 items-center gap-4 p-4 bg-white/60 dark:bg-slate-800/30
                            backdrop-blur-lg rounded-lg border border-slate-200/80 dark:border-slate-700"
                             >
-                                <div>
+                                <div className="col-span-2">
                                     <p className="font-semibold text-blue-600 dark:text-blue-400">
                                         {window.location.origin}/{link.short_code}
                                     </p>
@@ -87,17 +86,25 @@ export default function DashboardPage() {
                                         {link.original_url}
                                     </p>
                                 </div>
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    onClick={() => handleCopy(link.short_code, link.id)}
-                                >
-                                    {copiedId === link.id ? (
-                                        <Check className="h-5 w-5 text-green-500" />
-                                    ) : (
-                                        <Copy className="h-5 w-5 text-slate-500" />
-                                    )}
-                                </Button>
+                                <div className="flex items-center justify-end space-x-2">
+                                    <div className="flex items-center space-x-1 text-slate-500 dark:text-slate-400">
+                                        <BarChart2 className="h-4 w-4" />
+                                        <span className="font-semibold">
+                                            {link.clicks[0]?.count ?? 0}
+                                        </span>
+                                    </div>
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        onClick={() => handleCopy(link.short_code, link.id)}
+                                    >
+                                        {copiedId === link.id ? (
+                                            <Check className="h-5 w-5 text-green-500" />
+                                        ) : (
+                                            <Copy className="h-5 w-5 text-slate-500" />
+                                        )}
+                                    </Button>
+                                </div>
                             </div>
                         ))}
                     </div>

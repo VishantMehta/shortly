@@ -4,7 +4,7 @@ import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AnimatePresence, motion, Variants } from "framer-motion";
-import { Link as LinkIcon, Copy, Check } from "lucide-react";
+import { Link as LinkIcon, Copy, Check, Settings2 } from "lucide-react";
 import { createShortLink } from "./actions";
 import { toast } from "sonner";
 import { Header } from "@/components/header";
@@ -36,6 +36,7 @@ export default function HomePage() {
   const [isLoading, setIsLoading] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+  const [showAdvanced, setShowAdvanced] = useState(false);
 
   const handleShorten = async (formData: FormData) => {
     const url = formData.get("url") as string;
@@ -53,6 +54,7 @@ export default function HomePage() {
       setShortUrl(result.success);
       toast.success("Link shortened successfully!");
       formRef.current?.reset();
+      setShowAdvanced(false); //hide after success
     }
   };
 
@@ -96,19 +98,52 @@ export default function HomePage() {
           ref={formRef}
           variants={itemVariants}
           action={handleShorten}
-          className="mt-10 w-full max-w-xl flex items-center space-x-2"
+          className="mt-10 w-full max-w-xl space-y-4"
         >
-          <Input
-            type="url"
-            name="url"
-            placeholder="Enter your long URL here..."
-            className="h-12 text-lg"
-            disabled={isLoading}
-            required
-          />
-          <Button size="lg" type="submit" disabled={isLoading}>
-            {isLoading ? "Shortening..." : "Shorten"}
-          </Button>
+          <div className="flex items-center space-x-2">
+            <Input
+              type="url"
+              name="url"
+              placeholder="Enter your long URL here..."
+              className="h-12 text-lg"
+              disabled={isLoading}
+              required
+            />
+            <Button size="lg" type="submit" disabled={isLoading}>
+              {isLoading ? "Shortening..." : "Shorten"}
+            </Button>
+          </div>
+          <div className="text-left">
+            <Button
+              type="button"
+              variant="link"
+              className="text-slate-500"
+              onClick={() => setShowAdvanced(!showAdvanced)}
+            >
+              <Settings2 className="h-4 w-4 mr-2" />
+              Advanced options
+            </Button>
+          </div>
+
+          { }
+          <AnimatePresence>
+            {showAdvanced && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                className="flex items-center space-x-2"
+              >
+                <Input
+                  type="text"
+                  name="customSlug"
+                  placeholder="your-custom-slug (optional)"
+                  className="h-12"
+                  disabled={isLoading}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </motion.form>
 
         <AnimatePresence>

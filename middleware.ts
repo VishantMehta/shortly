@@ -1,36 +1,50 @@
+// middleware.ts
+import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
 
-export async function middleware(request: NextRequest) {
-    const supabase = createClient(
+export async function middleware(req: NextRequest) {
+    let res = NextResponse.next({
+        request: {
+            headers: new Headers(req.headers),
+        },
+    })
+
+    const supabase = createServerClient(
         process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-    );
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        {
+            cookies: {
+                get(name: string) { return req.cookies.get(name)?.value },
+                set(name: string, value: string, options: CookieOptions) { res.cookies.set({ name, value, ...options }) },
+                remove(name: string, options: CookieOptions) { res.cookies.set({ name, value: '', ...options }) },
+            },
+        }
+    )
 
-    const path = request.nextUrl.pathname;
-    if (path.startsWith('/_next') || path.startsWith('/api') || path === '/') {
-        return NextResponse.next();
+    // This line is crucial. It refreshes the session cookie on every request.
+    await supabase.auth.getSession()
+
+    const { data: { session } } = await supabase.auth.getSession()
+    const { pathname } = req.nextUrl
+
+    // Protect the dashboard route
+    if (!session && pathname === '/dashboard') {
+        return NextResponse.redirect(new URL('/login', req.url))
     }
 
-    const shortCode = path.substring(1);
-    const { data, error } = await supabase
-        .from('links')
-        .select('id, original_url')
-        .eq('short_code', shortCode)
-        .single();
-
-    if (error || !data) {
-        return NextResponse.next();
-    }
-
-    supabase.from('clicks').insert({ link_id: data.id }).then();
-
-    return NextResponse.redirect(data.original_url);
+    return res
 }
 
+// This config ensures the middleware runs on all paths that need session info.
 export const config = {
     matcher: [
-        '/((?!api|_next/static|_next/image|favicon.ico).*)',
+        /*
+         * Match all request paths except for the ones starting with:
+         * - _next/static (static files)
+         * - _next/image (image optimization files)
+         * - favicon.ico (favicon file)
+         */
+        '/((?!_next/static|_next/image|favicon.ico).*)',
     ],
 }

@@ -54,7 +54,7 @@ export default function HomePage() {
       setShortUrl(result.success);
       toast.success("Link shortened successfully!");
       formRef.current?.reset();
-      setShowAdvanced(false); //hide after success
+      setShowAdvanced(false);
     }
   };
 
@@ -68,7 +68,7 @@ export default function HomePage() {
 
   return (
     <div className="relative flex flex-col items-center justify-center min-h-screen">
-      <Header /> { }
+      <Header />
 
       <motion.main
         variants={containerVariants}
@@ -110,9 +110,10 @@ export default function HomePage() {
               required
             />
             <Button size="lg" type="submit" disabled={isLoading}>
-              {isLoading ? "Shortening..." : "Shorten"}
+              {isLoading ? "..." : "Shorten"}
             </Button>
           </div>
+
           <div className="text-left">
             <Button
               type="button"
@@ -125,20 +126,22 @@ export default function HomePage() {
             </Button>
           </div>
 
-          { }
           <AnimatePresence>
             {showAdvanced && (
               <motion.div
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
-                className="flex items-center space-x-2"
+                className="relative flex items-center"
               >
+                <span className="absolute left-3 text-slate-400 text-sm md:text-base">
+                  shortly.com/
+                </span>
                 <Input
                   type="text"
                   name="customSlug"
-                  placeholder="your-custom-slug (optional)"
-                  className="h-12"
+                  placeholder="your-custom-slug"
+                  className="h-12 pl-28 md:pl-32"
                   disabled={isLoading}
                 />
               </motion.div>

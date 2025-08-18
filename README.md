@@ -1,6 +1,6 @@
 # Shortly - A Modern URL Shortener
 
-![Shortly Showcase](https://placehold.co/1200x600/7c3aed/ffffff?text=Shortly)
+![Shortly Showcase](./public/homepage.png)
 
 **Shortly** is a full-stack URL shortening application built with a modern, type-safe technology stack. It allows users to create short, memorable links, manage them through a personal dashboard, and track their performance with click analytics. The application supports both anonymous users for quick link creation and registered users for a personalized experience with link history.
 
@@ -95,12 +95,11 @@ This application is optimized for deployment on [Vercel](https://vercel.com/), t
 
 ## 🖼️ Gallery
 
-*Replace these placeholders with actual screenshots of your application.*
 
 | Light Mode | Dark Mode |
 | :---: | :---: |
-| ![Light Mode Screenshot](https://placehold.co/600x400/e0e7ff/4338ca?text=Light+Mode) | ![Dark Mode Screenshot](https://placehold.co/600x400/1e293b/93c5fd?text=Dark+Mode) |
+| ![Light Mode Screenshot](./public/homepage2.png) | ![Dark Mode Screenshot](./public/homepage.png) |
 
 | Dashboard | QR Code Modal |
 | :---: | :---: |
-| ![Dashboard Screenshot](https://placehold.co/600x400/e0e7ff/4338ca?text=Dashboard) | ![QR Code Modal Screenshot](https://placehold.co/600x400/1e293b/93c5fd?text=QR+Code+Modal) |
+| ![Dashboard Screenshot](./public/dashboard.png) | ![QR Code Modal Screenshot](./public/qrcode.png) |

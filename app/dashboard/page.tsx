@@ -1,4 +1,3 @@
-// app/dashboard/page.tsx
 "use client";
 
 import { createBrowserClient } from "@supabase/ssr";
@@ -7,15 +6,15 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useEffect, useState, useRef } from "react";
-import { Link as LinkIcon, Copy, Check, BarChart2, QrCode, Download } from "lucide-react"; // Added QrCode and Download icons
-import { QRCodeCanvas } from "qrcode.react"; // Import the QR code component
+import { Link as LinkIcon, Copy, Check, BarChart2, QrCode, Download } from "lucide-react";
+import { QRCodeCanvas } from "qrcode.react";
 import {
     Dialog,
     DialogContent,
     DialogHeader,
     DialogTitle,
     DialogTrigger,
-} from "@/components/ui/dialog"; // Import Dialog components
+} from "@/components/ui/dialog";
 
 type LinkWithClicks = {
     id: number;
@@ -33,7 +32,6 @@ export default function DashboardPage() {
     const [links, setLinks] = useState<LinkWithClicks[]>([]);
     const [loading, setLoading] = useState(true);
     const [copiedId, setCopiedId] = useState<number | null>(null);
-    // --- NEW STATE for QR Code Modal ---
     const [selectedLink, setSelectedLink] = useState<LinkWithClicks | null>(null);
     const qrCodeRef = useRef<HTMLDivElement>(null);
 
@@ -68,7 +66,6 @@ export default function DashboardPage() {
         return `${window.location.origin}/${shortCode}`;
     };
 
-    // --- NEW: Function to download the QR code ---
     const handleDownload = () => {
         if (qrCodeRef.current) {
             const canvas = qrCodeRef.current.querySelector('canvas');

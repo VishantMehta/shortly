@@ -1,4 +1,3 @@
-// middleware.ts
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
@@ -22,13 +21,11 @@ export async function middleware(req: NextRequest) {
         }
     )
 
-    // This line is crucial. It refreshes the session cookie on every request.
     await supabase.auth.getSession()
 
     const { data: { session } } = await supabase.auth.getSession()
     const { pathname } = req.nextUrl
 
-    // Protect the dashboard route
     if (!session && pathname === '/dashboard') {
         return NextResponse.redirect(new URL('/login', req.url))
     }

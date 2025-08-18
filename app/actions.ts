@@ -6,7 +6,6 @@ import { cookies } from "next/headers";
 
 export async function createShortLink(formData: FormData) {
     const originalUrl = formData.get("url") as string;
-    // Get the custom slug from the form data
     const customSlug = formData.get("customSlug") as string;
 
     if (!originalUrl) {
@@ -36,7 +35,6 @@ export async function createShortLink(formData: FormData) {
         data: { user },
     } = await supabase.auth.getUser();
 
-    // Use the custom slug if provided, otherwise generate a random one
     const shortCode = customSlug || Math.random().toString(36).substring(2, 8);
 
     const { data, error } = await supabase
@@ -53,7 +51,6 @@ export async function createShortLink(formData: FormData) {
 
     if (error) {
         console.error("Supabase error:", error);
-        // Handle the case where a custom slug is already taken
         if (error.code === "23505") {
             return { error: `The slug "${shortCode}" is already in use.` };
         }

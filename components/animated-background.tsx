@@ -1,4 +1,3 @@
-// components/animated-background.tsx
 "use client";
 
 import { useTheme } from "next-themes";

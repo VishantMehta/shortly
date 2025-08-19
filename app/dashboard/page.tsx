@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useEffect, useState, useRef } from "react";
-import { Link as LinkIcon, Copy, Check, BarChart2, QrCode, Download } from "lucide-react";
+import { Copy, Check, BarChart2, QrCode, Download } from "lucide-react";
 import { QRCodeCanvas } from "qrcode.react";
 import {
     Dialog,
@@ -73,7 +73,7 @@ export default function DashboardPage() {
                 const pngUrl = canvas
                     .toDataURL("image/png")
                     .replace("image/png", "image/octet-stream");
-                let downloadLink = document.createElement("a");
+                const downloadLink = document.createElement("a");
                 downloadLink.href = pngUrl;
                 downloadLink.download = `${selectedLink?.short_code}-qrcode.png`;
                 document.body.appendChild(downloadLink);
@@ -121,7 +121,6 @@ export default function DashboardPage() {
                                         </div>
                                     </div>
                                     <div className="col-span-3 md:col-span-1 flex items-center justify-end space-x-2">
-                                        {/* --- NEW: QR Code Button --- */}
                                         <DialogTrigger asChild>
                                             <Button variant="ghost" size="icon" onClick={() => setSelectedLink(link)}>
                                                 <QrCode className="h-5 w-5 text-slate-500" />
@@ -150,7 +149,6 @@ export default function DashboardPage() {
                     )}
                 </main>
             </div>
-            {/* --- NEW: QR Code Dialog Content --- */}
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>QR Code</DialogTitle>
